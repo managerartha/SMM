@@ -5,10 +5,10 @@
         @can('lms.impor')<a href="{{ route('classes.import') }}" class="btn-primary">Impor dari LMS</a>@endcan
     </x-page-header>
     @if ($lastImport)<p class="mb-3 text-xs text-slate-500">Impor kelas terakhir: {{ Format::dateTime($lastImport->created_at) }} ({{ $lastImport->file_name }})</p>@endif
-    <form method="get" class="card card-body mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode kelas / program / klien / trainer" class="input lg:col-span-2">
-        <select name="program" class="input"><option value="">Semua program</option>@foreach ($programs as $p)<option value="{{ $p->id }}" @selected(request('program') == $p->id)>{{ $p->code }} – {{ $p->name }}</option>@endforeach</select>
-        <div class="flex gap-1 lg:col-span-2"><input type="date" name="from" value="{{ request('from') }}" class="input" title="Mulai dari"><input type="date" name="to" value="{{ request('to') }}" class="input" title="Sampai"><button class="btn-secondary">Saring</button></div>
+    <form method="get" class="card card-body mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-12">
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode kelas / program / klien / trainer" class="input lg:col-span-2 xl:col-span-4">
+        <select name="program" class="input lg:col-span-2 xl:col-span-3"><option value="">Semua program</option>@foreach ($programs as $p)<option value="{{ $p->id }}" @selected(request('program') == $p->id)>{{ $p->code }} – {{ $p->name }}</option>@endforeach</select>
+        <div class="flex gap-1 sm:col-span-2 xl:col-span-5"><input type="date" name="from" value="{{ request('from') }}" class="input min-w-0 flex-1" title="Mulai dari"><input type="date" name="to" value="{{ request('to') }}" class="input min-w-0 flex-1" title="Sampai"><button class="btn-secondary shrink-0">Saring</button></div>
     </form>
     <div class="card overflow-x-auto">
         <table class="table">
