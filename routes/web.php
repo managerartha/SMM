@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/{document}/revisi/{revision}/sahkan', 'approve')->name('approve');
         Route::post('/{document}/revisi/{revision}/batal', 'cancel')->name('cancel');
         Route::get('/{document}/revisi/{revision}/unduh/{kind}', 'download')->whereIn('kind', ['pdf', 'sumber'])->name('download');
+        Route::get('/{document}/revisi/{revision}/pratinjau', 'preview')->name('preview');
         Route::get('/{document}/revisi-baru', 'createRevision')->name('revisions.create');
         Route::post('/{document}/revisi-baru', 'storeRevision')->name('revisions.store');
         Route::post('/{document}/arsip', 'archive')->name('archive');

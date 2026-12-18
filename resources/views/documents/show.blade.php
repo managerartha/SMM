@@ -39,7 +39,8 @@
                     <div class="sm:col-span-2"><dt class="text-slate-500">Ringkasan perubahan</dt><dd>{{ $cur->change_summary ?? '–' }}</dd></div>
                 </dl>
                 <div class="mt-4 flex flex-wrap gap-2">
-                    @can('downloadRevision', $cur)<a href="{{ route('documents.download', [$document, $cur, 'pdf']) }}" class="btn-primary">Unduh salinan terkendali (PDF)</a>@endcan
+                    @can('downloadRevision', $cur)<button type="button" x-data @click="$dispatch('pdf-preview', @js(['url' => route('documents.preview', [$document, $cur]), 'title' => $cur->fullLabel().' – '.$document->title]))" class="btn-primary">Lihat dokumen</button>
+                    <a href="{{ route('documents.download', [$document, $cur, 'pdf']) }}" class="btn-secondary">Unduh salinan terkendali (PDF)</a>@endcan
                     @if ($cur->source_file_id)@can('downloadSource', $cur)<a href="{{ route('documents.download', [$document, $cur, 'sumber']) }}" class="btn-secondary">Unduh file sumber</a>@endcan @endif
                 </div>
             @else
@@ -80,7 +81,8 @@
                 <div class="sm:col-span-2"><dt class="text-slate-500">Ringkasan perubahan</dt><dd>{{ $open->change_summary ?? '–' }}</dd></div>
             </dl>
             <div class="mb-4 flex flex-wrap gap-2">
-                @if ($open->pdf_file_id)@can('downloadRevision', $open)<a href="{{ route('documents.download', [$document, $open, 'pdf']) }}" class="btn-secondary btn-sm">Unduh PDF draf</a>@endcan @endif
+                @if ($open->pdf_file_id)@can('downloadRevision', $open)<button type="button" x-data @click="$dispatch('pdf-preview', @js(['url' => route('documents.preview', [$document, $open]), 'title' => $open->fullLabel().' (draf) – '.$document->title]))" class="btn-secondary btn-sm">Lihat PDF draf</button>
+                <a href="{{ route('documents.download', [$document, $open, 'pdf']) }}" class="btn-secondary btn-sm">Unduh PDF draf</a>@endcan @endif
                 @if ($open->source_file_id)@can('downloadSource', $open)<a href="{{ route('documents.download', [$document, $open, 'sumber']) }}" class="btn-secondary btn-sm">Unduh file sumber</a>@endcan @endif
             </div>
 
@@ -172,7 +174,7 @@
                         <td class="hidden md:table-cell">{{ $r->creator->name }}</td>
                         <td class="hidden md:table-cell">{{ $r->approved_by_name ?? '–' }}</td>
                         <td class="whitespace-nowrap">
-                            @if ($r->pdf_file_id)@can('downloadRevision', $r)<a class="link" href="{{ route('documents.download', [$document, $r, 'pdf']) }}">PDF</a>@endcan @endif
+                            @if ($r->pdf_file_id)@can('downloadRevision', $r)<button type="button" x-data @click="$dispatch('pdf-preview', @js(['url' => route('documents.preview', [$document, $r]), 'title' => $r->fullLabel().' – '.$document->title]))" class="link">Lihat</button> · <a class="link" href="{{ route('documents.download', [$document, $r, 'pdf']) }}">PDF</a>@endcan @endif
                             @if ($r->source_file_id)@can('downloadSource', $r) · <a class="link" href="{{ route('documents.download', [$document, $r, 'sumber']) }}">Sumber</a>@endcan @endif
                         </td>
                     </tr>
@@ -182,4 +184,6 @@
         </div>
         <p class="px-4 py-2 text-xs text-slate-500">Revisi kedaluwarsa hanya bisa diunduh GM, MR, Direktur, dan Auditor dengan tanda air "TIDAK TERKENDALI".</p>
     </section>
+
+    <x-pdf-preview />
 </x-app>

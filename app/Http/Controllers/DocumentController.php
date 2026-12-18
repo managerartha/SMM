@@ -165,6 +165,13 @@ class DocumentController extends Controller
         return $downloads->revision($request->user(), $revision, $kind === 'sumber' ? 'source' : 'pdf');
     }
 
+    public function preview(Request $request, Document $document, DocumentRevision $revision, DocumentDownloads $downloads)
+    {
+        $this->ensureBelongs($document, $revision);
+
+        return $downloads->preview($request->user(), $revision);
+    }
+
     public function createRevision(Request $request, Document $document)
     {
         $this->authorize('manage', $document);

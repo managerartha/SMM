@@ -173,6 +173,44 @@ class DownloadAccessTest extends TestCase
         $this->get('/'.$file->drive_folder_path.'/'.$file->drive_name)->assertNotFound();
     }
 
+    public function test_pratinjau_tampil_inline_dengan_hak_akses_dan_tanda_air_yang_sama(): void
+    {
+        $url = route('documents.preview', [$this->doc, $this->cur]);
+        $res = $this->actingAs($this->stafOps)->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('inline', $res->headers->get('content-disposition'));
+        $this->assertPdfContains($res->baseResponse->getFile()->getPathname(), 'SALINAN TERKENDALI');
+        $this->assertDatabaseHas('activity_logs', ['action' => 'lihat', 'user_id' => $this->stafOps->id]);
+
+        // Hak akses sama dengan unduhan PDF.
+        $this->actingAs($this->stafCs)->get($url)->assertForbidden();
+        $this->actingAs($this->stafOps)->get(route('documents.preview', [$this->doc, $this->old]))->assertForbidden();
+        $res = $this->actingAs($this->gm)->get(route('documents.preview', [$this->doc, $this->old]))->assertOk();
+        $this->assertPdfContains($res->baseResponse->getFile()->getPathname(), 'TIDAK TERKENDALI');
+    }
+
+    public function test_hanya_pratinjau_yang_boleh_dibingkai_halaman_smm_sendiri(): void
+    {
+        $res = $this->actingAs($this->gm)->get(route('documents.preview', [$this->doc, $this->cur]))->assertOk();
+        $res->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertSame("frame-ancestors 'self'", $res->headers->get('Content-Security-Policy'));
+
+        $page = $this->actingAs($this->gm)->get(route('documents.show', $this->doc))->assertOk();
+        $page->assertHeader('X-Frame-Options', 'DENY');
+        $this->assertStringContainsString("frame-ancestors 'none'", $page->headers->get('Content-Security-Policy'));
+        $page->assertSee('Lihat dokumen')->assertSee('pratinjau', false)->assertSee('pdf-preview', false);
+
+        $this->actingAs($this->gm)->get($this->url($this->cur))->assertHeader('X-Frame-Options', 'DENY');
+    }
+
+    public function test_pratinjau_revisi_dokumen_lain_ditolak(): void
+    {
+        $other = app(DocumentWorkflow::class)->create($this->gm, [
+            'document_type_id' => DocumentType::where('code', 'IK')->value('id'),
+            'division_id' => Division::where('code', 'CS')->value('id'), 'title' => 'Lain', 'access_scope' => 'umum',
+        ], $this->pdf());
+        $this->actingAs($this->gm)->get(route('documents.preview', [$other, $this->cur]))->assertNotFound();
+    }
+
     private function assertPdfContains(string $path, string $needle): void
     {
         $raw = file_get_contents($path);

@@ -36,6 +36,7 @@ class ActivityLog extends Model
         'tolak' => 'Tolak',
         'batal' => 'Batalkan',
         'unduh' => 'Unduh',
+        'lihat' => 'Lihat pratinjau',
         'arsip' => 'Arsip',
         'pulihkan' => 'Pulihkan dari arsip',
         'verifikasi' => 'Verifikasi',
