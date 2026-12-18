@@ -32,7 +32,7 @@
                         @can('verify', $doc)<form method="post" action="{{ route('external-documents.verify', [$doc, $v]) }}" class="mt-1" onsubmit="return confirm('Anda menyatakan telah memeriksa keaslian dokumen ini?')">@csrf<button class="btn-success btn-sm">Verifikasi sekarang</button></form>@endcan
                     @endif</dd></div>
             </dl>
-            <div class="mt-4"><a href="{{ route('external-documents.download', [$doc, $v]) }}" class="btn-primary">Unduh berkas ({{ strtoupper($v->file->extension) }}, {{ $v->file->sizeLabel() }})</a></div>
+            <div class="mt-4 flex flex-wrap gap-2">@if ($v->file->isPreviewable())<x-preview-link :url="route('external-documents.preview', [$doc, $v])" :title="$doc->number.' – '.$doc->title" label="Lihat berkas" class="btn-primary" />@endif<a href="{{ route('external-documents.download', [$doc, $v]) }}" class="btn-secondary">Unduh berkas ({{ strtoupper($v->file->extension) }}, {{ $v->file->sizeLabel() }})</a></div>
             @endif
         </section>
         <section class="card card-body">
@@ -60,7 +60,7 @@
                     <td class="whitespace-nowrap">{{ $ver->expires_at ? Format::date($ver->expires_at) : '–' }}</td>
                     <td class="hidden md:table-cell">{{ $ver->verified_at ? $ver->verifier?->name.', '.Format::date($ver->verified_at) : 'Belum' }}</td>
                     <td class="hidden md:table-cell">{{ $ver->creator->name }}, {{ Format::date($ver->created_at) }}</td>
-                    <td><a class="link" href="{{ route('external-documents.download', [$doc, $ver]) }}">Unduh</a></td>
+                    <td class="whitespace-nowrap">@if ($ver->file->isPreviewable())<x-preview-link :url="route('external-documents.preview', [$doc, $ver])" :title="$doc->number.' v'.$ver->version_no.' – '.$doc->title" /> · @endif<a class="link" href="{{ route('external-documents.download', [$doc, $ver]) }}">Unduh</a></td>
                 </tr>
             @endforeach
             </tbody>

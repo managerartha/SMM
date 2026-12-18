@@ -101,5 +101,13 @@ class ExternalDocumentTest extends TestCase
         $this->actingAs($staf)->get(route('external-documents.download', [$d, $d->currentVersion]))->assertForbidden();
         $this->actingAs($this->makeUser('auditor', null, ['access_expires_at' => now()->addWeek()]))
             ->get(route('external-documents.download', [$d, $d->currentVersion]))->assertOk();
+
+        // Pratinjau: hak akses sama, tampil inline, boleh dibingkai halaman SMM sendiri, tercatat di log.
+        $this->actingAs($staf)->get(route('external-documents.preview', [$d, $d->currentVersion]))->assertForbidden();
+        $res = $this->actingAs($this->gm)->get(route('external-documents.preview', [$d, $d->currentVersion]))->assertOk()
+            ->assertHeader('content-type', 'application/pdf')->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertStringStartsWith('inline', $res->headers->get('content-disposition'));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'lihat', 'user_id' => $this->gm->id]);
+        $this->actingAs($this->gm)->get(route('external-documents.show', $d))->assertSee('Lihat berkas');
     }
 }

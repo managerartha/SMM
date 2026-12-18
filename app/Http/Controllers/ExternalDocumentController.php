@@ -122,6 +122,13 @@ class ExternalDocumentController extends Controller
         return $this->service->download($request->user(), $version);
     }
 
+    public function preview(Request $request, ExternalDocument $externalDocument, ExternalDocumentVersion $version)
+    {
+        abort_unless($version->external_document_id === $externalDocument->id, 404);
+
+        return $this->service->download($request->user(), $version, true);
+    }
+
     public function archive(Request $request, ExternalDocument $externalDocument)
     {
         $data = $request->validate(['note' => ['required', 'string', 'max:2000']]);

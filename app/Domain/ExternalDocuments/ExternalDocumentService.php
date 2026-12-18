@@ -9,6 +9,7 @@ use App\Models\ExternalDocument;
 use App\Models\ExternalDocumentCategory;
 use App\Models\ExternalDocumentVersion;
 use App\Models\User;
+use App\Support\FileResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -89,17 +90,19 @@ class ExternalDocumentService
         $this->log->log('pulihkan', "Memulihkan dokumen eksternal {$doc->number}", $doc, [], $user);
     }
 
-    public function download(User $user, ExternalDocumentVersion $version): BinaryFileResponse
+    public function download(User $user, ExternalDocumentVersion $version, bool $inline = false): BinaryFileResponse
     {
         $doc = $version->externalDocument;
         Gate::forUser($user)->authorize('view', $doc);
         $file = $version->file;
+        abort_if($inline && ! $file->isPreviewable(), 404, 'Pratinjau tidak tersedia untuk jenis berkas ini.');
         $tmp = $this->files->toTemp($file);
-        $this->log->log('unduh', "Mengunduh {$doc->number} versi {$version->version_no}", $doc, ['file' => $file->uuid], $user);
+        $inline
+            ? $this->log->log('lihat', "Melihat pratinjau {$doc->number} versi {$version->version_no}", $doc, ['file' => $file->uuid], $user)
+            : $this->log->log('unduh', "Mengunduh {$doc->number} versi {$version->version_no}", $doc, ['file' => $file->uuid], $user);
         $name = $this->files->cleanName("{$doc->number} v{$version->version_no} - {$doc->title}").'.'.$file->extension;
 
-        return response()->download($tmp, $name, ['Content-Type' => $file->mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'])
-            ->deleteFileAfterSend();
+        return FileResponse::send($tmp, $name, $file->mime, $inline);
     }
 
     private function addVersion(User $user, ExternalDocument $doc, array $data, UploadedFile $file): ExternalDocumentVersion

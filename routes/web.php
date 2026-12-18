@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/{externalDocument}/perpanjang', 'renew')->name('renew.store');
         Route::post('/{externalDocument}/versi/{version}/verifikasi', 'verify')->name('verify');
         Route::get('/{externalDocument}/versi/{version}/unduh', 'download')->name('download');
+        Route::get('/{externalDocument}/versi/{version}/pratinjau', 'preview')->name('preview');
         Route::post('/{externalDocument}/arsip', 'archive')->name('archive');
         Route::post('/{externalDocument}/pulihkan', 'restore')->name('restore');
     });
@@ -171,6 +172,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/{personnel}/berkas', 'storeDocument')->name('documents.store');
         Route::post('/{personnel}/berkas/{document}/verifikasi', 'verifyDocument')->name('documents.verify');
         Route::get('/{personnel}/berkas/{document}/unduh', 'downloadDocument')->name('documents.download');
+        Route::get('/{personnel}/berkas/{document}/pratinjau', 'previewDocument')->name('documents.preview');
     });
 
     Route::prefix('sarana')->name('facilities.')->controller(FacilityController::class)->group(function () {
@@ -270,6 +272,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/paket-bukti', [EvidencePackageController::class, 'store'])->name('evidence.store');
 
     Route::get('/lampiran/{uuid}', AttachmentController::class)->whereUuid('uuid')->name('attachments.download');
+    Route::get('/lampiran/{uuid}/pratinjau', [AttachmentController::class, 'preview'])->whereUuid('uuid')->name('attachments.preview');
 
     Route::middleware('permission:log.lihat')->group(function () {
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');

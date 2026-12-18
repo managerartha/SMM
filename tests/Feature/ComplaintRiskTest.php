@@ -176,6 +176,11 @@ class ComplaintRiskTest extends TestCase
         $this->actingAs($this->stafCs)->get(route('attachments.download', $file->uuid))->assertOk();
         $this->actingAs($this->staf)->get(route('attachments.download', $file->uuid))->assertForbidden();
         $this->actingAs($this->auditor)->get(route('attachments.download', $file->uuid))->assertOk();
+        $this->actingAs($this->staf)->get(route('attachments.preview', $file->uuid))->assertForbidden();
+        $this->actingAs($this->stafCs)->get(route('attachments.preview', $file->uuid))->assertOk();
+        $this->assertTrue(\App\Support\FileResponse::previewable('PDF'));
+        $this->assertFalse(\App\Support\FileResponse::previewable('docx'));
+        $this->assertFalse(\App\Support\FileResponse::previewable('svg'));
         $this->assertStringStartsWith('Keluhan/KLH-', $file->drive_folder_path);
     }
 

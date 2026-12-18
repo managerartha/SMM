@@ -8,14 +8,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
-    /** Rute yang responsnya boleh dibingkai oleh halaman SMM sendiri. */
-    private const FRAMABLE_ROUTES = ['documents.preview'];
-
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        // Pratinjau PDF boleh ditampilkan dalam bingkai, tetapi hanya oleh halaman SMM sendiri (same-origin).
-        $framable = in_array($request->route()?->getName(), self::FRAMABLE_ROUTES, true);
+        // Pratinjau berkas (respons inline) boleh ditampilkan dalam bingkai, tetapi hanya oleh halaman SMM sendiri.
+        $framable = str_starts_with((string) $response->headers->get('Content-Disposition'), 'inline');
         $response->headers->set('X-Frame-Options', $framable ? 'SAMEORIGIN' : 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'same-origin');

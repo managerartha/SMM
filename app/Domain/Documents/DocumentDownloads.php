@@ -7,11 +7,11 @@ use App\Domain\Files\FileStore;
 use App\Domain\Files\PdfTools;
 use App\Models\DocumentRevision;
 use App\Models\User;
+use App\Support\FileResponse;
 use App\Support\Format;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 
 /**
  * Unduhan & pratinjau dokumen terkendali — selalu lewat sini (cek hak akses + tanda air + log).
@@ -58,17 +58,12 @@ class DocumentDownloads
         }
 
         $name = $this->files->cleanName($label.' - '.$rev->document->title).($kind === 'source' ? ' (sumber)' : '').'.'.$file->extension;
-        $headers = ['Content-Type' => $file->mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'];
-
         if ($inline) {
             $this->log->log('lihat', "Melihat pratinjau {$label} ({$rev->statusLabel()})", $rev->document, ['revision_id' => $rev->id, 'file' => $file->uuid], $user);
-
-            return response()->file($tmp, $headers + ['Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, $name, 'dokumen.pdf')])
-                ->deleteFileAfterSend();
+        } else {
+            $this->log->log('unduh', "Mengunduh {$label} ({$rev->statusLabel()}, ".($kind === 'source' ? 'file sumber' : 'PDF').')', $rev->document, ['revision_id' => $rev->id, 'file' => $file->uuid], $user);
         }
 
-        $this->log->log('unduh', "Mengunduh {$label} ({$rev->statusLabel()}, ".($kind === 'source' ? 'file sumber' : 'PDF').')', $rev->document, ['revision_id' => $rev->id, 'file' => $file->uuid], $user);
-
-        return response()->download($tmp, $name, $headers)->deleteFileAfterSend();
+        return FileResponse::send($tmp, $name, $file->mime, $inline);
     }
 }

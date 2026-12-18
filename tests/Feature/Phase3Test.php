@@ -89,7 +89,11 @@ class Phase3Test extends TestCase
         $this->actingAs($this->auditor)->get(route('records.show', $r))->assertOk();
         $file = $r->attachments()->first();
         $this->actingAs($this->stafCs)->get(route('attachments.download', $file->uuid))->assertForbidden();
-        $this->actingAs($this->auditor)->get(route('attachments.download', $file->uuid))->assertOk();
+        $this->actingAs($this->auditor)->get(route('attachments.download', $file->uuid))->assertOk()->assertHeader('X-Frame-Options', 'DENY');
+        $this->actingAs($this->stafCs)->get(route('attachments.preview', $file->uuid))->assertForbidden();
+        $res = $this->actingAs($this->auditor)->get(route('attachments.preview', $file->uuid))->assertOk()->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertStringStartsWith('inline', $res->headers->get('content-disposition'));
+        $this->actingAs($this->auditor)->get(route('records.show', $r))->assertSee('pratinjau', false)->assertSee('pdf-preview', false);
         $this->assertStringStartsWith('Catatan Mutu/', $file->drive_folder_path);
     }
 
@@ -119,6 +123,9 @@ class Phase3Test extends TestCase
         $auditor = $this->makeUser('auditor', null, ['access_expires_at' => now()->addMonth()]); // auditor lama sudah lewat masa akun
         $this->actingAs($auditor)->get(route('personnel.show', $ta))->assertOk();
         $this->actingAs($auditor)->get(route('personnel.documents.download', [$ta, $new]))->assertOk();
+        $res = $this->actingAs($auditor)->get(route('personnel.documents.preview', [$ta, $new]))->assertOk();
+        $this->assertStringStartsWith('inline', $res->headers->get('content-disposition'));
+        $this->actingAs($this->stafCs)->get(route('personnel.documents.preview', [$ta, $new]))->assertForbidden();
         $this->actingAs($auditor)->post(route('personnel.documents.verify', [$ta, $new]))->assertForbidden();
     }
 

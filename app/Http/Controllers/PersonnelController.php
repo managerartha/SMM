@@ -9,6 +9,7 @@ use App\Models\Personnel;
 use App\Models\PersonnelDocument;
 use App\Models\User;
 use App\Support\ExcelExport;
+use App\Support\FileResponse;
 use App\Support\Format;
 use App\Support\Settings;
 use Illuminate\Http\Request;
@@ -109,12 +110,22 @@ class PersonnelController extends Controller
 
     public function downloadDocument(Request $request, Personnel $personnel, PersonnelDocument $document, FileStore $files, ActivityLogger $log)
     {
-        abort_unless($request->user()->can('personel.lihat') && $document->personnel_id === $personnel->id, 403);
-        $tmp = $files->toTemp($document->file);
-        $log->log('unduh', "Mengunduh berkas {$document->title} ({$personnel->number})", $personnel);
+        return $this->sendDocument($request, $personnel, $document, $files, $log, false);
+    }
 
-        return response()->download($tmp, $files->cleanName("{$personnel->number} {$personnel->name} - {$document->title}").'.'.$document->file->extension,
-            ['Content-Type' => $document->file->mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
+    public function previewDocument(Request $request, Personnel $personnel, PersonnelDocument $document, FileStore $files, ActivityLogger $log)
+    {
+        return $this->sendDocument($request, $personnel, $document, $files, $log, true);
+    }
+
+    private function sendDocument(Request $request, Personnel $personnel, PersonnelDocument $document, FileStore $files, ActivityLogger $log, bool $inline)
+    {
+        abort_unless($request->user()->can('personel.lihat') && $document->personnel_id === $personnel->id, 403);
+        abort_if($inline && ! $document->file->isPreviewable(), 404, 'Pratinjau tidak tersedia untuk jenis berkas ini.');
+        $tmp = $files->toTemp($document->file);
+        $log->log($inline ? 'lihat' : 'unduh', ($inline ? 'Melihat pratinjau' : 'Mengunduh')." berkas {$document->title} ({$personnel->number})", $personnel);
+
+        return FileResponse::send($tmp, $files->cleanName("{$personnel->number} {$personnel->name} - {$document->title}").'.'.$document->file->extension, $document->file->mime, $inline);
     }
 
     private function query(Request $request)

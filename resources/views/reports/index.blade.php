@@ -8,7 +8,7 @@
                 @forelse ($items as $r)
                     <tr><td class="whitespace-nowrap"><a class="link" href="{{ route('reports.show', $r) }}">{{ $r->number }}</a></td><td>{{ ucfirst($r->type) }}</td><td>{{ $r->periodLabel() }}</td>
                         <td><x-badge :color="['draf' => 'slate', 'pengesahan' => 'purple', 'disahkan' => 'green'][$r->status] ?? 'slate'">{{ ucfirst($r->status) }}</x-badge></td>
-                        <td>@if ($r->file)<a class="link" href="{{ route('attachments.download', $r->file->uuid) }}">Unduh</a>@else – @endif</td></tr>
+                        <td class="whitespace-nowrap">@if ($r->file)<x-preview-link :url="route('attachments.preview', $r->file->uuid)" :title="$r->number" /> · <a class="link" href="{{ route('attachments.download', $r->file->uuid) }}">Unduh</a>@else – @endif</td></tr>
                 @empty <tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada laporan.</td></tr> @endforelse
                 </tbody>
             </table>

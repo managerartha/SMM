@@ -25,7 +25,7 @@
                         <td class="text-xs">{{ $d->original_number ?? '–' }}<br>{{ $d->issuer }}</td>
                         <td class="whitespace-nowrap text-xs">{{ $d->expires_at ? Format::date($d->expires_at) : 'Tanpa batas' }}<br><x-badge :color="$st->badge()">{{ $st->label() }}</x-badge></td>
                         <td class="text-xs">@if ($d->verified_at)✔ {{ $d->verifier?->name }}@else @can('personel.kelola')<form method="post" action="{{ route('personnel.documents.verify', [$p, $d]) }}">@csrf<button class="btn-secondary btn-sm">Verifikasi</button></form>@else Belum @endcan @endif</td>
-                        <td class="whitespace-nowrap text-xs"><a class="link" href="{{ route('personnel.documents.download', [$p, $d]) }}">Unduh</a></td>
+                        <td class="whitespace-nowrap text-xs">@if ($d->file?->isPreviewable())<x-preview-link :url="route('personnel.documents.preview', [$p, $d])" :title="$p->name.' – '.$d->title" /> · @endif<a class="link" href="{{ route('personnel.documents.download', [$p, $d]) }}">Unduh</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada berkas.</td></tr>
@@ -34,7 +34,7 @@
             </table>
             @if ($history->isNotEmpty())
                 <details class="border-t px-4 py-3 text-sm"><summary class="cursor-pointer text-slate-500">Riwayat berkas lama ({{ $history->count() }})</summary>
-                    <ul class="mt-2 space-y-1">@foreach ($history as $d)<li>{{ $d->title }} – {{ $d->expires_at ? 's.d. '.Format::date($d->expires_at) : '' }} · <a class="link" href="{{ route('personnel.documents.download', [$p, $d]) }}">unduh</a></li>@endforeach</ul></details>
+                    <ul class="mt-2 space-y-1">@foreach ($history as $d)<li>{{ $d->title }} – {{ $d->expires_at ? 's.d. '.Format::date($d->expires_at) : '' }} · @if ($d->file?->isPreviewable())<x-preview-link :url="route('personnel.documents.preview', [$p, $d])" :title="$p->name.' – '.$d->title" label="lihat" /> · @endif<a class="link" href="{{ route('personnel.documents.download', [$p, $d]) }}">unduh</a></li>@endforeach</ul></details>
             @endif
         </section>
     </div>

@@ -135,6 +135,7 @@
             @endif
             {{ $slot }}
         </main>
+        <x-pdf-preview />
     </div>
 </div>
 </body>
